@@ -30,7 +30,7 @@ export function AuthForm({
     try {
       const res = await signIn.social({
         provider: "google",
-        callbackURL: `/${locale}/account`,
+        callbackURL: `${window.location.origin}/${locale}/account`,
       });
       if (res.error) throw new Error(res.error.message);
       if (res.data?.url) {
