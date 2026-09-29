@@ -20,8 +20,25 @@ export function AuthForm({
 }) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const isSignUp = mode === "sign-up";
+
+  async function onGoogleSignIn() {
+    setError(null);
+    setGoogleLoading(true);
+    try {
+      const res = await signIn.social({
+        provider: "google",
+        callbackURL: `/${locale}/account`,
+      });
+      if (res.error) throw new Error(res.error.message);
+    } catch (err) {
+      console.error("[auth/google]", err);
+      setError("Google sign-in could not be started. Please try again.");
+      setGoogleLoading(false);
+    }
+  }
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -78,9 +95,23 @@ export function AuthForm({
           </p>
         </div>
 
-        <div className="mt-7 flex items-center gap-3 text-xs text-muted-foreground">
+        <button
+          type="button"
+          onClick={onGoogleSignIn}
+          disabled={loading || googleLoading}
+          className="mt-7 flex w-full items-center justify-center gap-3 rounded-xl border border-border bg-background py-3 text-sm font-semibold text-foreground transition-colors hover:bg-muted disabled:opacity-60"
+        >
+          {googleLoading ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            <span aria-hidden="true" className="grid h-5 w-5 place-items-center rounded-full border border-border text-xs font-bold">G</span>
+          )}
+          Continue with Google
+        </button>
+
+        <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground">
           <span className="h-px flex-1 bg-border" />
-          <span>Sign in securely with email</span>
+          <span>or use email</span>
           <span className="h-px flex-1 bg-border" />
         </div>
 
