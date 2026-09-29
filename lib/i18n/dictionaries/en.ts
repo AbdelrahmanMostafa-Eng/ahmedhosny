@@ -9,7 +9,7 @@ const en = {
     competitions: "Competitions",
     games: "Games",
     teachers: "For Teachers",
-    assistant: "AI Assistant",
+    assistant: "Mr. Hosny's Assistant",
     faq: "FAQ",
     contact: "Contact",
   },
@@ -36,9 +36,9 @@ const en = {
     titleA: "Mathematics,",
     titleB: "mastered beautifully.",
     subtitle:
-      "A complete learning library by Mr Ahmed Hosny — interactive lessons, past exams, competitions, games, and an AI tutor that never sleeps. In English and Arabic.",
+      "A complete learning library by Mr Ahmed Hosny — interactive lessons, past exams, competitions, games, and direct answers about his work. In English and Arabic.",
     ctaPrimary: "Explore curricula",
-    ctaSecondary: "Meet the AI tutor",
+    ctaSecondary: "Ask about Mr. Hosny",
     stats: [
       { value: "5,000+", label: "Resources" },
       { value: "2", label: "Curricula systems" },
@@ -120,11 +120,12 @@ const en = {
     ],
   },
   assistant: {
-    title: "Meet Mr. Ahmed Hosny",
+    title: "Mr. Ahmed Hosny's Assistant",
     subtitle: "Ask about Mr. Hosny's experience, leadership, teaching approach, and platform resources.",
     placeholder: "Ask about Mr. Ahmed Hosny…",
     send: "Send",
-    thinking: "Thinking…",
+    thinking: "Preparing a reply…",
+    error: "The assistant could not respond right now. Please try again.",
     greeting:
       "Hello! I can tell you about Mr. Ahmed Hosny, his leadership in mathematics education, teaching approach, and the resources on this platform. Ask me in English or Arabic.",
     suggestions: [
@@ -133,9 +134,9 @@ const en = {
       "What does he offer teachers?",
       "كيف يمكنني التواصل مع مستر أحمد؟",
     ],
-    open: "Open AI assistant",
+    open: "Open Mr. Hosny's assistant",
     close: "Close",
-    disclaimer: "AI can make mistakes. Verify important answers.",
+    disclaimer: "Answers are based on Mr. Hosny's public profile and website information.",
   },
   faq: {
     title: "Frequently asked questions",
@@ -159,7 +160,7 @@ const en = {
       },
       {
         q: "How does the AI assistant work?",
-        a: "Ask any math question in plain language and the assistant replies with step-by-step reasoning and proper mathematical notation. It understands both English and Arabic.",
+        a: "Ask about Mr. Hosny, his leadership, teaching approach, or the resources on this website. It responds in English or Arabic.",
       },
     ],
   },

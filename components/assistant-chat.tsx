@@ -4,7 +4,7 @@ import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Send, Sparkles, Loader2, User, Bot } from "lucide-react";
+import { Send, MessageCircle, Loader2, User, Bot } from "lucide-react";
 import { InlineMath, BlockMath } from "react-katex";
 import { cn } from "@/lib/utils";
 import type { Dictionary } from "@/lib/i18n/get-dictionary";
@@ -51,7 +51,7 @@ export function AssistantChat({
   locale: Locale;
   compact?: boolean;
 }) {
-  const { messages, sendMessage, status } = useChat({
+  const { messages, sendMessage, status, error } = useChat({
     transport: new DefaultChatTransport({ api: "/api/chat" }),
   });
   const [input, setInput] = useState("");
@@ -84,7 +84,7 @@ export function AssistantChat({
       {/* Header */}
       <div className="flex items-center gap-3 border-b border-border bg-secondary/50 px-4 py-3">
         <span className="grid h-9 w-9 place-items-center rounded-xl bg-accent text-accent-foreground">
-          <Sparkles className="h-4.5 w-4.5" />
+          <MessageCircle className="h-4.5 w-4.5" />
         </span>
         <div className="min-w-0">
           <p className="truncate text-sm font-bold">{dict.assistant.title}</p>
@@ -179,6 +179,11 @@ export function AssistantChat({
               </motion.div>
             )}
           </AnimatePresence>
+        )}
+        {error && (
+          <p role="alert" className="mt-3 rounded-xl border border-destructive/30 bg-destructive/5 px-3 py-2 text-xs text-destructive">
+            {dict.assistant.error}
+          </p>
         )}
       </div>
 

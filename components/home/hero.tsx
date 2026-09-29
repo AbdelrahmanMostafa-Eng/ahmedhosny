@@ -2,7 +2,7 @@
 
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useRef } from "react";
-import { ArrowRight, Sparkles, BookOpen } from "lucide-react";
+import { ArrowRight, MessageCircle, BookOpen } from "lucide-react";
 import { AnimatedLinkButton } from "@/components/ui/animated-button";
 import { GradientDescentModel } from "@/components/home/gradient-descent-model";
 import type { Dictionary } from "@/lib/i18n/get-dictionary";
@@ -37,7 +37,7 @@ export function Hero({ dict, locale }: { dict: Dictionary; locale: Locale }) {
             transition={{ duration: 0.6 }}
             className="inline-flex items-center gap-2 rounded-full border border-border bg-card/70 px-4 py-1.5 text-xs font-semibold text-muted-foreground backdrop-blur"
           >
-            <Sparkles className="h-3.5 w-3.5 text-accent" />
+            <MessageCircle className="h-3.5 w-3.5 text-accent" />
             {dict.hero.eyebrow}
           </motion.div>
 
@@ -73,7 +73,7 @@ export function Hero({ dict, locale }: { dict: Dictionary; locale: Locale }) {
               <ArrowRight className={`h-4 w-4 ${isRtl ? "-scale-x-100" : ""}`} />
             </AnimatedLinkButton>
             <AnimatedLinkButton href={`/${locale}/assistant`} variant="outline">
-              <Sparkles className="h-4 w-4 text-accent" />
+              <MessageCircle className="h-4 w-4 text-accent" />
               {dict.hero.ctaSecondary}
             </AnimatedLinkButton>
           </motion.div>
@@ -106,7 +106,7 @@ export function Hero({ dict, locale }: { dict: Dictionary; locale: Locale }) {
           initial={{ opacity: 0, scale: 0.94, x: isRtl ? -24 : 24 }}
           animate={{ opacity: 1, scale: 1, x: 0 }}
           transition={{ duration: 1, delay: 0.25 }}
-          className="flex justify-center lg:justify-end"
+          className="relative flex min-h-[420px] items-center justify-center lg:min-h-[560px] lg:justify-end"
         >
           <GradientDescentModel isRtl={isRtl} />
         </motion.div>

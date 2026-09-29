@@ -3,7 +3,7 @@
 export function GradientDescentModel({ isRtl }: { isRtl: boolean }) {
   return (
     <div
-      className={`relative h-[420px] w-full max-w-[520px] overflow-hidden sm:h-[560px] ${isRtl ? "lg:order-first" : ""}`}
+      className={`relative h-[420px] w-[min(100%,560px)] overflow-visible sm:h-[560px] ${isRtl ? "lg:order-first" : ""}`}
       role="img"
       aria-label={isRtl ? "نموذج تفاعلي للانحدار المتدرج" : "Interactive gradient descent landscape"}
     >
