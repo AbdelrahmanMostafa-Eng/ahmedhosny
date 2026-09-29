@@ -4,6 +4,7 @@ import { motion, useScroll, useTransform } from "framer-motion";
 import { useRef } from "react";
 import { ArrowRight, Sparkles, BookOpen } from "lucide-react";
 import { AnimatedLinkButton } from "@/components/ui/animated-button";
+import { GradientDescentModel } from "@/components/home/gradient-descent-model";
 import type { Dictionary } from "@/lib/i18n/get-dictionary";
 import type { Locale } from "@/lib/i18n/config";
 
@@ -58,6 +59,7 @@ export function Hero({ dict, locale }: { dict: Dictionary; locale: Locale }) {
         style={{ y, opacity }}
         className="relative z-10 mx-auto w-full max-w-7xl px-4 py-24 sm:px-6"
       >
+        <div className={`grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(360px,0.9fr)] ${isRtl ? "lg:[&>div:first-child]:order-2 lg:[&>div:last-child]:order-1" : ""}`}>
         <div className="max-w-3xl">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -129,6 +131,15 @@ export function Hero({ dict, locale }: { dict: Dictionary; locale: Locale }) {
               </motion.div>
             ))}
           </motion.dl>
+        </div>
+        <motion.div
+          initial={{ opacity: 0, scale: 0.94, x: isRtl ? -24 : 24 }}
+          animate={{ opacity: 1, scale: 1, x: 0 }}
+          transition={{ duration: 1, delay: 0.25 }}
+          className="flex justify-center lg:justify-end"
+        >
+          <GradientDescentModel isRtl={isRtl} />
+        </motion.div>
         </div>
       </motion.div>
 

@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/page-header";
 import { Reveal, Stagger, StaggerItem } from "@/components/ui/reveal";
 import { AnimatedCard } from "@/components/ui/animated-card";
-import { Lightbulb, Target, Languages, Gift } from "lucide-react";
+import { Lightbulb, Target, Languages, Gift, CheckCircle2 } from "lucide-react";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = { title: "About" };
@@ -40,6 +40,22 @@ export default async function AboutPage({
             <p className="mt-3 text-lg leading-relaxed text-foreground">
               {dict.about.mission}
             </p>
+          </div>
+        </Reveal>
+      </section>
+
+      <section className="mx-auto max-w-4xl px-4 pb-16 sm:px-6">
+        <Reveal>
+          <div className="rounded-3xl border border-border bg-card/70 p-6 shadow-sm sm:p-8">
+            <h2 className="font-display text-3xl font-bold">{dict.about.leadershipTitle}</h2>
+            <ul className="mt-6 grid gap-4 sm:grid-cols-2">
+              {dict.about.leadership.map((item) => (
+                <li key={item} className="flex gap-3 text-muted-foreground leading-relaxed">
+                  <CheckCircle2 className="mt-1 h-5 w-5 shrink-0 text-accent" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
           </div>
         </Reveal>
       </section>
