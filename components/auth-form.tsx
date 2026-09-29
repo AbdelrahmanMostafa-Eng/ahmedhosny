@@ -33,9 +33,12 @@ export function AuthForm({
         callbackURL: `/${locale}/account`,
       });
       if (res.error) throw new Error(res.error.message);
+      if (res.data?.url) {
+        window.location.assign(res.data.url);
+      }
     } catch (err) {
       console.error("[auth/google]", err);
-      setError("Google sign-in could not be started. Please try again.");
+      setError("Google sign-in is unavailable for this preview until its callback URL is added to the Google OAuth client.");
       setGoogleLoading(false);
     }
   }
