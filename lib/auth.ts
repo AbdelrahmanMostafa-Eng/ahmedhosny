@@ -1,0 +1,51 @@
+import { betterAuth } from "better-auth";
+import { Pool } from "pg";
+
+const baseURL =
+  process.env.BETTER_AUTH_URL ??
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : process.env.VERCEL_URL
+      ? `https://${process.env.VERCEL_URL}`
+      : process.env.V0_RUNTIME_URL);
+
+const trustedOrigins: string[] = [];
+if (process.env.NODE_ENV === "development") {
+  trustedOrigins.push("http://localhost:3000");
+  for (const v of [
+    process.env.V0_RUNTIME_URL,
+    process.env.V0_DEV_APP_URL,
+    process.env.V0_BUILD_URL,
+    process.env.V0_SANDBOX_URL,
+  ]) {
+    if (v) trustedOrigins.push(v);
+  }
+} else {
+  for (const v of [
+    process.env.VERCEL_URL,
+    process.env.VERCEL_PROJECT_PRODUCTION_URL,
+  ]) {
+    if (v) trustedOrigins.push(`https://${v}`);
+  }
+}
+
+export const auth = betterAuth({
+  baseURL,
+  trustedOrigins,
+  database: new Pool({ connectionString: process.env.DATABASE_URL }),
+  emailAndPassword: {
+    enabled: true,
+  },
+  ...(process.env.NODE_ENV === "development"
+    ? {
+        advanced: {
+          // Required by the cross-site v0 preview iframe. Without these
+          // attributes, login succeeds but the next request appears signed out.
+          defaultCookieAttributes: {
+            sameSite: "none" as const,
+            secure: true,
+          },
+        },
+      }
+    : {}),
+});
