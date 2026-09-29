@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Play eight free interactive mathematics games: fractions, coordinates, geometry, patterns, memory and arcade challenges.">
+  <title>Math Games Library | ahmedhosni</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d2942'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-family='Georgia' font-size='42' fill='%23f3c56b'%3E∑%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/games.css">
+</head>
+<body>
+  <header class="site-header"><div class="shell header-inner"><a class="brand" href="/"><span class="brand-icon">∑</span><strong>ahmedhosni<span>.</span></strong></a><a class="home-link" href="/">← Back to learning</a></div></header>
+  <main class="shell">
+    <section class="games-hero"><div><span class="eyebrow">THE MATH ARCADE</span><h1>Play your way<br>through mathematics.</h1><p>Eight interactive games built for curious minds. Tap, move, match and discover.</p><div class="hero-meta"><span>08 GAMES</span><span>TOUCH FRIENDLY</span><span>FREE TO PLAY</span></div></div><img src="/assets/games-art.png" alt="Colorful puzzle pieces and game dice" width="430" height="430"></section>
+    <section id="catalog" aria-label="Game library"><div class="section-heading"><div><span class="eyebrow">PICK YOUR CHALLENGE</span><h2>Game library</h2></div><p>Each game has a different way to play.</p></div><div class="catalog-grid" id="catalogGrid"></div></section>
+    <section id="arena" class="arena" hidden aria-label="Active game"><div class="arena-head"><button id="backToLibrary" class="back-button" type="button">← All games</button><span id="arenaCategory" class="arena-category"></span></div><div class="arena-title"><div><h2 id="arenaName"></h2><p id="arenaInstructions"></p></div><div class="scorebox"><small>SCORE</small><strong id="score">0</strong><small id="best">BEST 0</small></div></div><div class="arena-progress"><span id="roundText"></span><div class="progress-track"><div id="progress"></div></div></div><div class="play-surface" id="playSurface"></div><p class="game-message" id="gameMessage" role="status" aria-live="polite"></p><div class="arena-actions"><button type="button" id="restartGame">↻ Play again</button></div></section>
+  </main>
+  <footer><div class="shell">© ahmedhosni · Learn by playing.</div></footer>
+  <script src="/games.js" defer></script>
+</body>
+</html>

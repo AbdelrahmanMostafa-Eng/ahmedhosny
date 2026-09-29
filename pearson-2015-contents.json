@@ -1,0 +1,588 @@
+{
+  "source": {
+    "algebra1": "https://mathleaks.com/study/pearson-algebra-1-common-core-2015",
+    "geometry": "https://mathleaks.com/study/pearson-geometry-common-core-2013"
+  },
+  "books": {
+    "geometry": [
+      {
+        "title": "Entry-Level Assessment",
+        "items": [
+          "Multiple Choice"
+        ]
+      },
+      {
+        "title": "Tools of Geometry",
+        "items": [
+          "Get Ready!",
+          "Nets and Drawings for Visualizing Geometry",
+          "Points, Lines, and Planes",
+          "Measuring Segments",
+          "Measuring Angles",
+          "Exploring Angle Pairs",
+          "Mid-Chapter Quiz",
+          "Concept Byte: Compass Designs",
+          "Basic Constructions",
+          "Concept Byte: Exploring Constructions",
+          "Midpoint and Distance in the Coordinate Plane",
+          "Concept Byte: Partitioning a Line Segment",
+          "Review",
+          "Perimeter, Circumference, and Area",
+          "Concept Byte: Comparing Perimeters and Areas",
+          "Pull It All Together",
+          "Chapter Review",
+          "Chapter Test",
+          "Common Core Cumulative Standards Review"
+        ]
+      },
+      {
+        "title": "Reasoning and Proof",
+        "items": [
+          "Get Ready!",
+          "Patterns and Inductive Reasoning",
+          "Conditional Statements",
+          "Concept Byte: Logic and Truth Tables",
+          "Biconditionals and Definitions",
+          "Mid-Chapter Quiz",
+          "Deductive Reasoning",
+          "Reasoning in Algebra and Geometry",
+          "Proving Angles Congruent",
+          "Pull It All Together",
+          "Chapter Review",
+          "Chapter Test",
+          "Common Core Cumulative Standards Review"
+        ]
+      },
+      {
+        "title": "Parallel and Perpendicular Lines",
+        "items": [
+          "Get Ready!",
+          "Lines and Angles",
+          "Concept Byte: Parallel Lines and Related Angles",
+          "Properties of Parallel Lines",
+          "Proving Lines Parallel",
+          "Parallel and Perpendicular Lines",
+          "Concept Byte: Perpendicular Lines and Planes",
+          "Parallel Lines and Triangles",
+          "Concept Byte: Exploring Spherical Geometry",
+          "Mid-Chapter Quiz",
+          "Constructing Parallel and Perpendicular Lines",
+          "Equations of Lines in the Coordinate Plane",
+          "Slopes of Parallel and Perpendicular Lines",
+          "Pull It All Together",
+          "Chapter Review",
+          "Chapter Test",
+          "Common Core Cumulative Standards Review"
+        ]
+      },
+      {
+        "title": "Congruent Triangles",
+        "items": [
+          "Get Ready!",
+          "Congruent Figures",
+          "Concept Byte: Building Congruent Triangles",
+          "Triangle Congruence by SSS and SAS",
+          "Triangle Congruence by ASA and AAS",
+          "Concept Byte: Exploring AAA and SSA",
+          "Mid-Chapter Quiz",
+          "Using Corresponding Parts of Congruent Triangles",
+          "Concept Byte: Paper-Folding Conjectures",
+          "Isosceles and Equilateral Triangles",
+          "Algebra Review: Systems of Linear Equations",
+          "Congruence in Right Triangles",
+          "Congruence in Overlapping Triangles",
+          "Pull It All Together",
+          "Chapter Review",
+          "Chapter Test",
+          "Common Core Cumulative Standards Review"
+        ]
+      },
+      {
+        "title": "Relationships Within Triangles",
+        "items": [
+          "Get Ready!",
+          "Concept Byte: Investigating Midsegments",
+          "Midsegments of Triangles",
+          "Perpendicular and Angle Bisectors",
+          "Concept Byte: Paper Folding Bisectors",
+          "Bisectors in Triangles",
+          "Concept Byte: Special Segments in Triangles",
+          "Medians and Altitudes",
+          "Mid-Chapter Quiz",
+          "Indirect Proof",
+          "Algebra Review: Solving Inequalities",
+          "Inequalities in One Triangle",
+          "Inequalities in Two Triangles",
+          "Pull It All Together",
+          "Chapter Review",
+          "Chapter Test",
+          "Common Core Cumulative Standards Review"
+        ]
+      },
+      {
+        "title": "Polygons and Quadrilaterals",
+        "items": [
+          "Get Ready!",
+          "Concept Byte: Exterior Angles of Polygons",
+          "The Polygon Angle-Sum Theorems",
+          "Properties of Parallelograms",
+          "Proving That a Quadrilateral Is a Parallelogram",
+          "Properties of Rhombuses, Rectangles, and Squares",
+          "Conditions for Rhombuses, Rectangles, and Squares",
+          "Trapezoids and Kites",
+          "Mid-Chapter Quiz",
+          "Algebra Review: Simplifying Radicals",
+          "Polygons in the Coordinate Plane",
+          "Applying Coordinate Geometry",
+          "Concept Byte: Quadrilaterals in Quadrilaterals",
+          "Proofs Using Coordinate Geometry",
+          "Pull It All Together",
+          "Chapter Review",
+          "Chapter Test",
+          "Common Core Cumulative Standards Review"
+        ]
+      },
+      {
+        "title": "Similarity",
+        "items": [
+          "Get Ready!",
+          "Ratios and Proportions",
+          "Algebra Review: Solving Quadratic Equations",
+          "Similar Polygons",
+          "Concept Byte: Fractals",
+          "Proving Triangles Similar",
+          "Mid-Chapter Quiz",
+          "Similarity in Right Triangles",
+          "Concept Byte: The Golden Ratio",
+          "Concept Byte: Exploring Proportions in Triangles",
+          "Proportions in Triangles",
+          "Pull It All Together",
+          "Chapter Review",
+          "Chapter Test",
+          "Common Core Cumulative Standards Review"
+        ]
+      },
+      {
+        "title": "Right Triangles and Trigonometry",
+        "items": [
+          "Get Ready!",
+          "Concept Byte: The Pythagorean Theorem",
+          "The Pythagorean Theorem and Its Converse",
+          "Special Right Triangles",
+          "Concept Byte: Exploring Trigonometric Ratios",
+          "Trigonometry",
+          "Concept Byte: Complementary Angles and Trigonometric Ratios",
+          "Mid-Chapter Quiz",
+          "Angles of Elevation and Depression",
+          "Law of Sines",
+          "Law of Cosines",
+          "Pull It All Together",
+          "Chapter Review",
+          "Chapter Test",
+          "Common Core Cumulative Standards Review"
+        ]
+      },
+      {
+        "title": "Transformations",
+        "items": [
+          "Get Ready!",
+          "Concept Byte: Tracing Paper Transformations",
+          "Translations",
+          "Concept Byte: Paper Folding and Reflections",
+          "Reflections",
+          "Rotations",
+          "Concept Byte: Symmetry",
+          "Compositions of Isometries",
+          "Mid-Chapter Quiz",
+          "Congruence Transformations",
+          "Concept Byte: Exploring Dilations",
+          "Dilations",
+          "Similarity Transformations",
+          "Pull It All Together",
+          "Chapter Review",
+          "Chapter Test",
+          "Common Core Cumulative Standards Review"
+        ]
+      },
+      {
+        "title": "Area",
+        "items": [
+          "Get Ready!",
+          "Concept Byte: Transforming to Find Area",
+          "Areas of Parallelograms and Triangles",
+          "Areas of Trapezoids, Rhombuses, and Kites",
+          "Areas of Regular Polygons",
+          "Perimeters and Areas of Similar Figures",
+          "Mid-Chapter Quiz",
+          "Trigonometry and Area",
+          "Circles and Arcs",
+          "Concept Byte: Radian Measure",
+          "Concept Byte: Exploring the Area of a Circle",
+          "Areas of Circles and Sectors",
+          "Concept Byte: Inscribed and Circumscribed Figures",
+          "Geometric Probability",
+          "Pull It All Together",
+          "Chapter Review",
+          "Chapter Test",
+          "Common Core Cumulative Standards Review"
+        ]
+      },
+      {
+        "title": "Surface Area and Volume",
+        "items": [
+          "Get Ready!",
+          "Space Figures and Cross Sections",
+          "Concept Byte: Perspective Drawing",
+          "Algebra Review: Literal Equations",
+          "Surface Areas of Prisms and Cylinders",
+          "Surface Areas of Pyramids and Cones",
+          "Mid-Chapter Quiz",
+          "Volumes of Prisms and Cylinders",
+          "Concept Byte: Finding Volume",
+          "Volumes of Pyramids and Cones",
+          "Surface Areas and Volumes of Spheres",
+          "Concept Byte: Exploring Similar Solids",
+          "Areas and Volumes of Similar Solids",
+          "Pull It All Together",
+          "Chapter Review",
+          "Chapter Test",
+          "Common Core Cumulative Standards Review"
+        ]
+      },
+      {
+        "title": "Circles",
+        "items": [
+          "Get Ready!",
+          "Tangent Lines",
+          "Concept Byte: Paper Folding With Circles",
+          "Chords and Arcs",
+          "Inscribed Angles",
+          "Mid-Chapter Quiz",
+          "Concept Byte: Exploring Chords and Secants",
+          "Angle Measures and Segment Lengths",
+          "Circles in the Coordinate Plane",
+          "Concept Byte: Equation of a Parabola",
+          "Locus: A Set of Points",
+          "Pull It All Together",
+          "Chapter Review",
+          "Chapter Test",
+          "Common Core Cumulative Standards Review"
+        ]
+      },
+      {
+        "title": "Probability",
+        "items": [
+          "Get Ready!",
+          "Experimental and Theoretical Probability",
+          "Probability Distributions and Frequency Tables",
+          "Permutations and Combinations",
+          "Mid-Chapter Quiz",
+          "Compound Probability",
+          "Probability Models",
+          "Conditional Probability Formulas",
+          "Modeling Randomness",
+          "Concept Byte: Probability and Decision Making",
+          "Pull It All Together",
+          "Chapter Review",
+          "Chapter Test"
+        ]
+      },
+      {
+        "title": "Common Core End-Of-Course Assessment",
+        "items": [
+          "Multiple Choice",
+          "Short Response",
+          "Extended Response"
+        ]
+      },
+      {
+        "title": "Skills Handbook",
+        "items": [
+          "Using a Ruler and Protractor",
+          "Classifying Triangles",
+          "Measurement Conversions",
+          "Measurement, Rounding Error, and Reasonableness",
+          "The Effect of Measurement Errors on Calculations",
+          "Squaring Numbers and Finding Square Roots",
+          "Evaluating and Simplifying Expressions",
+          "Simplifying Ratios",
+          "Absolute Value",
+          "The Coordinate Plane",
+          "Solving and Writing Linear Equations",
+          "Percents"
+        ]
+      }
+    ],
+    "algebra1": [
+      {
+        "title": "Entry-Level Assessment",
+        "items": [
+          "Multiple Choice"
+        ]
+      },
+      {
+        "title": "Foundations for Algebra",
+        "items": [
+          "Get Ready!",
+          "Common Core Performance Task",
+          "Variables and Expressions",
+          "Order of Operations and Evaluating Expressions",
+          "Real Numbers and the Number Line",
+          "Properties of Real Numbers",
+          "Mid-Chapter Quiz",
+          "Adding and Subtracting Real Numbers",
+          "Multiplying and Dividing Real Numbers",
+          "The Distributive Property",
+          "An Introduction to Equations",
+          "Review",
+          "Patterns, Equations, and Graphs",
+          "Pull It All Together",
+          "Chapter Review",
+          "Chapter Test",
+          "Common Core Cumulative Standards Review"
+        ]
+      },
+      {
+        "title": "Solving Equations",
+        "items": [
+          "Get Ready!",
+          "Commo Core Performance Task",
+          "Solving One-Step Equations",
+          "Solving Two-Step Equations",
+          "Solving Multi-Step Equations",
+          "Solving Equations With Variables on Both Sides",
+          "Literal Equations and Formulas",
+          "Mid-Chapter Quiz",
+          "Ratios, Rates, and Conversions",
+          "Solving Proportions",
+          "Proportions and Similar Figures",
+          "Percents",
+          "Change Expressed as a Percent",
+          "Pull It All Together",
+          "Chapter Review",
+          "Chapter Test",
+          "Common Core Cumulative Standards Review"
+        ]
+      },
+      {
+        "title": "Solving Inequalities",
+        "items": [
+          "Get Ready!",
+          "Common Core Performance Task",
+          "Inequalities and Their Graphs",
+          "Solving Inequalities Using Addition or Subtraction",
+          "Solving Inequalities Using Multiplication or Division",
+          "Solving Multi-Step Inequalities",
+          "Mid-Chapter Quiz",
+          "Working With Sets",
+          "Compound Inequalities",
+          "Absolute Value Equations and Inequalities",
+          "Unions and Intersections of Sets",
+          "Pull It All Together",
+          "Chapter Review",
+          "Chapter Test",
+          "Common Core Cumulative Standards Review"
+        ]
+      },
+      {
+        "title": "An Introduction to Functions",
+        "items": [
+          "Get Ready!",
+          "Common Core Performance Task",
+          "Using Graphs to Relate Two Quantities",
+          "Patterns and Linear Functions",
+          "Patterns and Nonlinear Functions",
+          "Mid-Chapter Quiz",
+          "Graphing a Function Rule",
+          "Writing a Function Rule",
+          "Formalizing Relations and Functions",
+          "Arithmetic Sequences",
+          "Pull It All Together",
+          "Chapter Review",
+          "Chapter Test",
+          "Common Core Cumulative Standards Review"
+        ]
+      },
+      {
+        "title": "Linear Functions",
+        "items": [
+          "Get Ready!",
+          "Common Core Performance Task",
+          "Rate of Change and Slope",
+          "Direct Variation",
+          "Slope-Intercept Form",
+          "Point-Slope Form",
+          "Mid-Chapter Quiz",
+          "Standard Form",
+          "Parallel and Perpendicular Lines",
+          "Scatter Plots and Trend Lines",
+          "Graphing Absolute Value Functions",
+          "Pull It All Together",
+          "Chapter Review",
+          "Chapter Test",
+          "Common Core Cumulative Standards Review"
+        ]
+      },
+      {
+        "title": "Systems of Equations and Inequalities",
+        "items": [
+          "Get Ready!",
+          "Common Core Performance Task",
+          "Solving Systems by Graphing",
+          "Solving Systems Using Substitution",
+          "Solving Systems Using Elimination",
+          "Applications of Linear Systems",
+          "Mid-Chapter Quiz",
+          "Linear Inequalities",
+          "Systems of Linear Inequalities",
+          "Pull It All Together",
+          "Chapter Review",
+          "Chapter Test",
+          "Common Core Cumulative Standards Review"
+        ]
+      },
+      {
+        "title": "Exponents and Exponential Functions",
+        "items": [
+          "Get Ready!",
+          "Common Core Performance Task",
+          "Zero and Negative Exponents",
+          "Multiplying Powers With the Same Base",
+          "More Multiplication Properties of Exponents",
+          "Division Properties of Exponents",
+          "Mid-Chapter Quiz",
+          "Rational Exponents and Radicals",
+          "Exponential Functions",
+          "Exponential Growth and Decay",
+          "Geometric Sequences",
+          "Pull It All Together",
+          "Chapter Review",
+          "Chapter Test",
+          "Common Core Cumulative Standards Review"
+        ]
+      },
+      {
+        "title": "Polynomials and Factoring",
+        "items": [
+          "Get Ready!",
+          "Common Core Performance Task",
+          "Adding and Subtracting Polynomials",
+          "Multiplying and Factoring",
+          "Multiplying Binomials",
+          "Multiplying Special Cases",
+          "Mid-Chapter Quiz",
+          "Factoring x²+ bx + c",
+          "Factoring ax²+ bx + c",
+          "Factoring Special Cases",
+          "Factoring by Grouping",
+          "Pull It All Together",
+          "Chapter Review",
+          "Chapter Test",
+          "Common Core Cumulative Standards Review"
+        ]
+      },
+      {
+        "title": "Quadratic Functions and Equations",
+        "items": [
+          "Get Ready!",
+          "Common Core Performance Task",
+          "Quadratic Graphs and Their Properties",
+          "Quadratic Functions",
+          "Solving Quadratic Equations",
+          "Factoring to Solve Quadratic Equations",
+          "Mid-Chapter Quiz",
+          "Completing the Square",
+          "The Quadratic Formula and the Discriminant",
+          "Linear, Quadratic, and Exponential Models",
+          "Systems of Linear and Quadratic Equations",
+          "Pull It All Together",
+          "Chapter Review",
+          "Chapter Test",
+          "Common Core Cumulative Standards Review"
+        ]
+      },
+      {
+        "title": "Radical Expressions and Equations",
+        "items": [
+          "Get Ready!",
+          "Common Core Performance Task",
+          "The Pythagorean Theorem",
+          "Simplifying Radicals",
+          "Operations With Radical Expressions",
+          "Mid-Chapter Quiz",
+          "Solving Radical Equations",
+          "Graphing Square Root Functions",
+          "Trigonometric Ratios",
+          "Pull It All Together",
+          "Chapter Review",
+          "Chapter Test",
+          "Common Core Cumulative Standards Review"
+        ]
+      },
+      {
+        "title": "Rational Expressions and Functions",
+        "items": [
+          "Get Ready!",
+          "Common Core Performance Task",
+          "Simplifying Rational Expressions",
+          "Multiplying and Dividing Rational Expressions",
+          "Dividing Polynomials",
+          "Adding and Subtracting Rational Expressions",
+          "Mid-Chapter Quiz",
+          "Solving Rational Equations",
+          "Inverse Variation",
+          "Graphing Rational Functions",
+          "Pull It All Together",
+          "Chapter Review",
+          "Chapter Test",
+          "Common Core Cumulative Standards Review"
+        ]
+      },
+      {
+        "title": "Data Analysis and Probability",
+        "items": [
+          "Get Ready!",
+          "Common Core Performance Task",
+          "Organizing Data Using Matrices",
+          "Frequency and Histograms",
+          "Measures of Central Tendency and Dispersion",
+          "Box-and-Whisker Plots",
+          "Samples and Surveys",
+          "Mid-Chapter Quiz",
+          "Permutations and Combinations",
+          "Theoretical and Experimental Probability",
+          "Probability of Compound Events",
+          "Pull It All Together",
+          "Chapter Review",
+          "Chapter Test"
+        ]
+      },
+      {
+        "title": "End-of-Course Assessment",
+        "items": [
+          "Exercises"
+        ]
+      },
+      {
+        "title": "Skills Handbook",
+        "items": [
+          "Prime Numbers and Composite Numbers",
+          "Factors and Multiples",
+          "Using Estimation",
+          "Simplifying Fractions",
+          "Fractions and Decimals",
+          "Adding and Subtracting Fractions",
+          "Multiplying and Dividing Fractions",
+          "Fractions, Decimals, and Percents",
+          "Exponents",
+          "Scientific Notation and Significant Digits",
+          "Perimeter, Area, and Volume",
+          "Line Plots",
+          "Bar Graphs",
+          "Line Graphs",
+          "Circle Graphs"
+        ]
+      }
+    ]
+  }
+}
