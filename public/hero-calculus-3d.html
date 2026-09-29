@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gradient descent landscape</title>
+<style>
+  body{margin:0;padding:0;display:flex;justify-content:flex-end;background:transparent;font-family:system-ui,sans-serif}
+  /* ===== COPY: STYLE ===== */
+  .c3{position:relative;width:100%;max-width:520px;height:560px;cursor:crosshair;touch-action:none;user-select:none;-webkit-user-select:none}
+  .c3 canvas{position:absolute;inset:0;width:100%;height:100%;display:block;animation:c3in 1.6s ease both}
+  .c3-fig{position:absolute;left:0;top:0;right:0;display:flex;align-items:center;gap:12px;pointer-events:none;font:italic 14px Georgia,"Cambria Math",serif;color:#64708a;animation:c3in 1.2s .5s ease both}
+  .c3-fig i{font-style:normal;font:600 10.5px system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#a8842a;white-space:nowrap}
+  .c3-fig span{flex:0 0 28px;height:1px;background:#c9a24a}
+  .c3-fig sup{font-size:10px}
+  .c3-cap{position:absolute;left:0;bottom:0;margin:0;max-width:230px;font-size:12px;line-height:1.5;color:#64708a;pointer-events:none;animation:c3in 1.2s .9s ease both}
+  .c3-cap b{display:block;margin-bottom:3px;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:#a8842a}
+  .c3-ro{position:absolute;right:0;bottom:0;text-align:right;font:500 11.5px/1.6 ui-monospace,Menlo,monospace;color:#64708a;pointer-events:none;animation:c3in 1.2s 1.1s ease both}
+  .c3-ro span{color:#12275a;font-weight:700}
+  @keyframes c3in{from{opacity:0}to{opacity:1}}
+  @media(prefers-color-scheme:dark){.c3-fig,.c3-cap,.c3-ro{color:#93a0ba}.c3-fig i,.c3-cap b{color:#e0b85a}.c3-ro span{color:#eef1f8}}
+  /* ===== END STYLE ===== */
+</style>
+</head>
+<body>
+<!-- ===== COPY: HTML ===== -->
+<div class="c3" id="c3">
+  <div class="c3-fig"><i>Fig. 1</i><span></span>f(x, y) = Σ Aᵢ · e<sup>−‖p − cᵢ‖² / wᵢ</sup></div>
+  <p class="c3-cap"><b>Gradient descent</b>Each ball rolls along −∇f. Click to release one, hover to bend the surface, drag to turn.</p>
+  <div class="c3-ro">f = <span id="c3f">0.00</span> &nbsp;|∇f| = <span id="c3g">0.00</span><br>level curve c = <span id="c3c">0.00</span></div>
+</div>
+<!-- ===== END HTML ===== -->
+
+<!-- ===== COPY: SCRIPT ===== -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+  const host=document.getElementById('c3');
+  const dark=matchMedia('(prefers-color-scheme:dark)').matches;
+  const ink=new THREE.Color(dark?0xdfe6f5:0x12275a), R=4.2, FY=-2.5;
+
+  const HILLS=[[-1.6,-1.2,1.5,1.5],[1.8,-1.6,1.1,1.1],[.9,1.1,-1.7,1.3],[-1.7,1.5,-1.2,1.0]];
+  let T=0, AMP=0; const cur={x:0,z:0,a:0,ta:0,tx:0,tz:0};
+  function H(x,z){
+    let h=.25*Math.sin(x*1.3)*Math.cos(z*1.1)+.07*Math.sin(T*.9+x*1.6+z*1.2);
+    for(const s of HILLS) h+=s[2]*Math.exp(-((x-s[0])**2+(z-s[1])**2)/s[3]);
+    if(cur.a>.01) h+=cur.a*.9*Math.exp(-((x-cur.x)**2+(z-cur.z)**2)/.7);
+    return h*AMP;
+  }
+
+  const scene=new THREE.Scene(), cam=new THREE.PerspectiveCamera(40,1,.1,100);
+  cam.position.set(0,5.6,12.6); cam.lookAt(0,-.7,0);
+  const rd=new THREE.WebGLRenderer({antialias:true,alpha:true});
+  rd.setPixelRatio(Math.min(devicePixelRatio,2)); host.prepend(rd.domElement);
+  scene.add(new THREE.AmbientLight(0xffffff,.7));
+  const dl=new THREE.DirectionalLight(0xffffff,.9); dl.position.set(3,8,5); scene.add(dl);
+  const G=new THREE.Group(); G.scale.setScalar(.85); G.rotation.set(.1,.6,0); scene.add(G);
+
+  // ---- studio environment for metal reflections
+  const es=new THREE.Scene();
+  es.add(new THREE.Mesh(new THREE.SphereGeometry(50,32,16),new THREE.ShaderMaterial({side:THREE.BackSide,
+    vertexShader:'varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:'varying vec3 p;void main(){float h=p.y*.5+.5;gl_FragColor=vec4(mix(vec3(.16,.13,.10),vec3(.95,.93,.9),smoothstep(.25,.95,h)),1.);}'})));
+  [[0,30,8,40,8],[-32,10,0,8,30],[30,6,-14,6,22]].forEach(([x,y,z,w,h])=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(4,4,4.2),side:THREE.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);es.add(m);});
+  const env=new THREE.PMREMGenerator(rd).fromScene(es,.03).texture;
+
+  // ---- surface: polar mesh, shading, contour lines, sweeping level curve
+  const NR=64, NS=128, cnt=(NR+1)*NS, gx=new Float32Array(cnt), gz=new Float32Array(cnt);
+  const geo=new THREE.BufferGeometry(), P=new THREE.BufferAttribute(new Float32Array(cnt*3),3), idx=[];
+  P.usage=THREE.DynamicDrawUsage;
+  for(let i=0;i<=NR;i++)for(let j=0;j<NS;j++){const k=i*NS+j,r=R*i/NR,a=j/NS*6.2832;gx[k]=Math.cos(a)*r;gz[k]=Math.sin(a)*r;P.setXYZ(k,gx[k],0,gz[k]);}
+  for(let i=0;i<NR;i++)for(let j=0;j<NS;j++){const a=i*NS+j,b=i*NS+(j+1)%NS,c=(i+1)*NS+j,d=(i+1)*NS+(j+1)%NS;idx.push(a,c,b,b,c,d);}
+  geo.setAttribute('position',P); geo.setIndex(idx); geo.computeVertexNormals();
+  const U={uDark:{value:dark?1:0},uR:{value:R},uL:{value:0}};
+  G.add(new THREE.Mesh(geo,new THREE.ShaderMaterial({transparent:true,side:THREE.DoubleSide,extensions:{derivatives:true},uniforms:U,
+    vertexShader:`varying vec3 vN,vV,vP;void main(){vP=position;vN=normalize(normalMatrix*normal);vec4 m=modelViewMatrix*vec4(position,1.);vV=-m.xyz;gl_Position=projectionMatrix*m;}`,
+    fragmentShader:`uniform float uDark,uR,uL;varying vec3 vN,vV,vP;
+      float iso(float v,float w){float f=max(fwidth(v),1e-4);return 1.-clamp(abs(fract(v-.5)-.5)/f/w,0.,1.);}
+      void main(){
+        vec3 n=normalize(vN),v=normalize(vV),l=normalize(vec3(.5,.9,.6));
+        float df=dot(n,l)*.5+.5, t=clamp((vP.y+1.)/2.4,0.,1.);
+        vec3 lo=mix(vec3(.80,.85,.94),vec3(.10,.15,.30),uDark), hi=mix(vec3(.99,.97,.92),vec3(.22,.30,.54),uDark);
+        vec3 c=mix(lo,hi,t)*mix(.7,1.08,df);
+        c+=pow(max(dot(n,normalize(l+v)),0.),50.)*.22;
+        vec3 ink=mix(vec3(.07,.15,.35),vec3(.85,.9,1.),uDark), gold=vec3(.79,.64,.29);
+        c=mix(c,ink,iso(vP.y*4.,1.1)*.35); c=mix(c,gold,iso(vP.y,1.7)*.95);
+        float d=vP.y-uL; c+=vec3(.30,.20,.04)*exp(-d*d*5.)*.45; c=mix(c,vec3(.98,.78,.32),exp(-d*d*900.)*.95);
+        gl_FragColor=vec4(c,1.-smoothstep(uR-.6,uR,length(vP.xz)));}`})));
+
+  // ---- instrument base
+  const cv=document.createElement('canvas');cv.width=cv.height=128;const cx=cv.getContext('2d'),gr=cx.createRadialGradient(64,64,0,64,64,64);
+  gr.addColorStop(0,dark?'rgba(0,0,0,.55)':'rgba(15,34,71,.28)');gr.addColorStop(.6,dark?'rgba(0,0,0,.25)':'rgba(15,34,71,.10)');gr.addColorStop(1,'rgba(0,0,0,0)');cx.fillStyle=gr;cx.fillRect(0,0,128,128);
+  const sh=new THREE.Mesh(new THREE.CircleGeometry(R*1.15,48),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv),transparent:true,depthWrite:false}));
+  sh.rotation.x=-Math.PI/2; sh.position.y=FY-.02; G.add(sh);
+  const ring=[],tk=[];
+  for(let i=0;i<=180;i++){const a=i/180*6.2832;ring.push(new THREE.Vector3(Math.cos(a)*(R+.2),FY,Math.sin(a)*(R+.2)));}
+  G.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(ring),new THREE.LineBasicMaterial({color:0xc9a24a})));
+  for(let i=0;i<72;i++){const a=i/72*6.2832,r2=R+(i%6?.34:.52);tk.push(new THREE.Vector3(Math.cos(a)*(R+.2),FY,Math.sin(a)*(R+.2)),new THREE.Vector3(Math.cos(a)*r2,FY,Math.sin(a)*r2));}
+  G.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(tk),new THREE.LineBasicMaterial({color:ink,transparent:true,opacity:.55})));
+
+  // ---- tangent disc that follows the newest ball
+  const td=new THREE.Group(), dg=new THREE.CircleGeometry(.62,48).rotateX(-Math.PI/2), rg=new THREE.RingGeometry(.6,.63,64).rotateX(-Math.PI/2);
+  td.add(new THREE.Mesh(dg,new THREE.MeshBasicMaterial({color:0xc9a24a,transparent:true,opacity:.28,side:THREE.DoubleSide,depthWrite:false,depthTest:false})),
+         new THREE.Mesh(rg,new THREE.MeshBasicMaterial({color:0xe0b85a,transparent:true,opacity:.9,side:THREE.DoubleSide,depthWrite:false,depthTest:false})));
+  td.renderOrder=5; td.children.forEach(c=>c.renderOrder=5); td.visible=false; G.add(td);
+
+  // ---- balls, glow, comet trails
+  const glowC=document.createElement('canvas');glowC.width=glowC.height=64;const gx2=glowC.getContext('2d'),g2=gx2.createRadialGradient(32,32,0,32,32,32);
+  g2.addColorStop(0,'rgba(232,190,90,.8)');g2.addColorStop(1,'rgba(232,190,90,0)');gx2.fillStyle=g2;gx2.fillRect(0,0,64,64);
+  const glowT=new THREE.CanvasTexture(glowC);
+  const bGeo=new THREE.SphereGeometry(.12,32,24), bMat=new THREE.MeshStandardMaterial({color:0xe8b64c,metalness:1,roughness:.2,envMap:env,envMapIntensity:1.15});
+  const TL=64, PR=rd.getPixelRatio();
+  const tMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uS:{value:7*PR}},
+    vertexShader:`attribute float aA;varying float vA;uniform float uS;void main(){vA=aA;gl_PointSize=uS*aA;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader:`varying float vA;void main(){float d=length(gl_PointCoord-.5);if(d>.5)discard;gl_FragColor=vec4(.79,.6,.2,vA*smoothstep(.5,.12,d)*.9);}`});
+  const balls=[], MAXB=7;
+  function drop(x,z){
+    if(balls.length>=MAXB)kill(balls[0]);
+    const m=new THREE.Mesh(bGeo,bMat), gl=new THREE.Sprite(new THREE.SpriteMaterial({map:glowT,transparent:true,depthWrite:false,opacity:.7}));
+    gl.scale.setScalar(.85);
+    const tg=new THREE.BufferGeometry(); tg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(TL*3),3)); tg.setAttribute('aA',new THREE.BufferAttribute(new Float32Array(TL),1));
+    const tr=new THREE.Points(tg,tMat); tr.frustumCulled=false;
+    const ar=new THREE.ArrowHelper(new THREE.Vector3(1,0,0),new THREE.Vector3(),.6,ink.getHex(),.18,.1);
+    G.add(m,gl,tr,ar); balls.push({x,z,vx:0,vz:0,age:0,still:0,m,gl,tr,ar,pts:[]});
+  }
+  function kill(b){G.remove(b.m,b.gl,b.tr,b.ar);b.tr.geometry.dispose();balls.splice(balls.indexOf(b),1);}
+  function spawn(){const a=Math.random()*6.283,r=R*(.45+.4*Math.random());drop(Math.cos(a)*r,Math.sin(a)*r);}
+  spawn();spawn();spawn();
+
+  const roF=document.getElementById('c3f'), roG=document.getElementById('c3g'), roC=document.getElementById('c3c'), UP=new THREE.Vector3(0,1,0); let fr=0;
+  function stepBalls(dt){
+    for(const b of balls.slice()){
+      const e=.03, dx=(H(b.x+e,b.z)-H(b.x-e,b.z))/(2*e), dz=(H(b.x,b.z+e)-H(b.x,b.z-e))/(2*e);
+      b.vx=(b.vx-dx*7*dt)*.992; b.vz=(b.vz-dz*7*dt)*.992; b.x+=b.vx*dt*6; b.z+=b.vz*dt*6; b.age+=dt;
+      const y=H(b.x,b.z), sp=Math.hypot(b.vx,b.vz); b.still=sp<.1?b.still+dt:0;
+      b.m.position.set(b.x,y+.12,b.z); b.gl.position.copy(b.m.position);
+      const n=b.pts.length; if(!n||Math.hypot(b.x-b.pts[n-3],b.z-b.pts[n-1])>.035){b.pts.push(b.x,y+.05,b.z);if(b.pts.length>TL*3)b.pts.splice(0,3);}
+      const pa=b.tr.geometry.attributes.position, aa=b.tr.geometry.attributes.aA, m=b.pts.length/3;
+      pa.array.set(b.pts); for(let i=0;i<m;i++)aa.array[i]=(i+1)/m; pa.needsUpdate=aa.needsUpdate=true; b.tr.geometry.setDrawRange(0,m);
+      b.ar.position.copy(b.m.position); b.ar.setDirection(new THREE.Vector3(-dx,-(dx*dx+dz*dz),-dz).normalize()); b.ar.setLength(.35+Math.min(.6,Math.hypot(dx,dz)*.5),.16,.09);
+      b.g=Math.hypot(dx,dz); b.y=y; b.n=new THREE.Vector3(-dx,1,-dz).normalize();
+      if(b.still>1.6||b.age>16||Math.hypot(b.x,b.z)>R-.1)kill(b);
+    }
+    while(balls.length<3)spawn();
+    const L=balls[balls.length-1];
+    if(L&&L.n){td.visible=true;td.position.set(L.x,L.y+.03,L.z);td.quaternion.setFromUnitVectors(UP,L.n);}
+    if(++fr%6===0&&L){roF.textContent=(L.y||0).toFixed(2);roG.textContent=(L.g||0).toFixed(2);roC.textContent=U.uL.value.toFixed(2);}
+  }
+
+  // ---- interaction
+  const rc=new THREE.Raycaster(), pl=new THREE.Plane(UP,0), v2=new THREE.Vector2();
+  function pick(e){
+    const r=rd.domElement.getBoundingClientRect();
+    v2.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1); rc.setFromCamera(v2,cam);
+    G.updateMatrixWorld(); const ray=rc.ray.clone().applyMatrix4(new THREE.Matrix4().copy(G.matrixWorld).invert()), p=new THREE.Vector3();
+    return ray.intersectPlane(pl,p)&&Math.hypot(p.x,p.z)<R-.1?p:null;
+  }
+  let down=false,moved=0,lx=0,vy=.004,tiltT=.1;
+  host.addEventListener('pointerdown',e=>{down=true;moved=0;lx=e.clientX;host.setPointerCapture(e.pointerId);});
+  host.addEventListener('pointermove',e=>{
+    const r=host.getBoundingClientRect(); tiltT=.02+(e.clientY-r.top)/r.height*.2;
+    if(down){const dx=e.clientX-lx;moved+=Math.abs(dx);lx=e.clientX;G.rotation.y+=dx*.008;vy=dx*.004;cur.ta=0;return;}
+    const p=pick(e); if(p){cur.tx=p.x;cur.tz=p.z;cur.ta=1;} else cur.ta=0;
+  });
+  host.addEventListener('pointerup',e=>{down=false;if(moved<5){const p=pick(e);if(p)drop(p.x,p.z);}});
+  host.addEventListener('pointerleave',()=>{cur.ta=0;tiltT=.1;});
+
+  const rs=()=>{const w=host.clientWidth,h=host.clientHeight;rd.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();};
+  new ResizeObserver(rs).observe(host); rs();
+
+  (function loop(){
+    requestAnimationFrame(loop); T+=1/60; AMP=1-Math.pow(1-Math.min(T/2.4,1),3);
+    U.uL.value=(.2+1.3*Math.sin(T*.4))*AMP;
+    cur.x+=(cur.tx-cur.x)*.2; cur.z+=(cur.tz-cur.z)*.2; cur.a+=(cur.ta-cur.a)*.08;
+    for(let k=0;k<cnt;k++)P.setY(k,H(gx[k],gz[k]));
+    P.needsUpdate=true; geo.computeVertexNormals();
+    stepBalls(1/60);
+    if(!down){G.rotation.y+=vy;vy+=(.0035-vy)*.03;}
+    G.rotation.x+=(tiltT-G.rotation.x)*.05;
+    rd.render(scene,cam);
+  })();
+})();
+</script>
+<!-- ===== END SCRIPT ===== -->
+</body>
+</html>

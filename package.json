@@ -1,0 +1,44 @@
+{
+  "name": "mr-ahmed-hosny-math",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "@ai-sdk/react": "^4.0.125",
+    "ai": "^7.0.122",
+    "better-auth": "^1.7.6",
+    "clsx": "^2.1.1",
+    "drizzle-orm": "^0.45.3",
+    "framer-motion": "^13.4.6",
+    "katex": "^0.18.9",
+    "lenis": "^1.3.26",
+    "lucide-react": "^1.48.0",
+    "next": "^16.3.7",
+    "next-themes": "^0.4.6",
+    "pg": "^8.23.0",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0",
+    "react-katex": "^3.1.0",
+    "sonner": "^2.0.8",
+    "tailwind-merge": "^3.7.0",
+    "three": "^0.186.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.3",
+    "@types/node": "^26.6.3",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.186.0",
+    "eslint": "^10.11.0",
+    "eslint-config-next": "^16.3.7",
+    "postcss": "^8.5.28",
+    "tailwindcss": "^4.3.3",
+    "typescript": "^7.0.2"
+  }
+}
