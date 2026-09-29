@@ -29,7 +29,7 @@ export function Hero({ dict, locale }: { dict: Dictionary; locale: Locale }) {
         style={{ y, opacity }}
         className="relative z-10 mx-auto w-full max-w-7xl px-4 py-24 sm:px-6"
       >
-        <div className={`grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(360px,0.9fr)] ${isRtl ? "lg:[&>div:first-child]:order-2 lg:[&>div:last-child]:order-1" : ""}`}>
+        <div className={`grid items-center gap-6 md:grid-cols-[minmax(0,1fr)_minmax(320px,0.82fr)] lg:gap-10 ${isRtl ? "md:[&>div:first-child]:order-2 md:[&>div:last-child]:order-1" : ""}`}>
         <div className="max-w-3xl">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -106,7 +106,7 @@ export function Hero({ dict, locale }: { dict: Dictionary; locale: Locale }) {
           initial={{ opacity: 0, scale: 0.94, x: isRtl ? -24 : 24 }}
           animate={{ opacity: 1, scale: 1, x: 0 }}
           transition={{ duration: 1, delay: 0.25 }}
-          className="relative flex min-h-[420px] items-center justify-center lg:min-h-[560px] lg:justify-end"
+          className="relative flex min-h-[390px] items-center justify-center lg:min-h-[560px] lg:justify-end"
         >
           <GradientDescentModel isRtl={isRtl} />
         </motion.div>
