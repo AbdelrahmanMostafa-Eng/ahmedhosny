@@ -20,8 +20,25 @@ export function AuthForm({
 }) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const isSignUp = mode === "sign-up";
+
+  async function onGoogleSignIn() {
+    setError(null);
+    setGoogleLoading(true);
+    try {
+      const res = await signIn.social({
+        provider: "google",
+        callbackURL: `/${locale}/account`,
+      });
+      if (res.error) throw new Error(res.error.message);
+    } catch (err) {
+      setError("Google sign-in is not configured yet. Please use email and password.");
+      console.error("[auth/google]", err);
+      setGoogleLoading(false);
+    }
+  }
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -78,7 +95,23 @@ export function AuthForm({
           </p>
         </div>
 
-        <form onSubmit={onSubmit} className="mt-7 space-y-4">
+        <button
+          type="button"
+          onClick={onGoogleSignIn}
+          disabled={loading || googleLoading}
+          className="mt-7 flex w-full items-center justify-center gap-3 rounded-xl border border-border bg-background py-3 text-sm font-semibold text-foreground transition-colors hover:bg-muted disabled:opacity-60"
+        >
+          {googleLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <span className="grid h-5 w-5 place-items-center rounded-full bg-foreground text-xs font-bold text-background">G</span>}
+          Continue with Google
+        </button>
+
+        <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground">
+          <span className="h-px flex-1 bg-border" />
+          <span>or use email</span>
+          <span className="h-px flex-1 bg-border" />
+        </div>
+
+        <form onSubmit={onSubmit} className="space-y-4">
           {isSignUp && (
             <div className="relative">
               <User className="absolute start-3.5 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-muted-foreground" />

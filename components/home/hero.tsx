@@ -25,36 +25,6 @@ export function Hero({ dict, locale }: { dict: Dictionary; locale: Locale }) {
       ref={ref}
       className="bg-grid relative flex min-h-[92vh] items-center overflow-hidden"
     >
-      {/* Floating math symbols */}
-      <div aria-hidden className="pointer-events-none absolute inset-0">
-        {symbols.map((s, i) => (
-          <motion.span
-            key={s + i}
-            className="absolute font-display text-2xl font-bold text-primary/10 select-none dark:text-primary/20"
-            style={{
-              left: `${(i * 83) % 100}%`,
-              top: `${(i * 47) % 90}%`,
-            }}
-            animate={{
-              y: [0, -24, 0],
-              rotate: [0, 8, -8, 0],
-              opacity: [0.4, 0.9, 0.4],
-            }}
-            transition={{
-              duration: 6 + (i % 5),
-              repeat: Infinity,
-              delay: i * 0.4,
-              ease: "easeInOut",
-            }}
-          >
-            {s}
-          </motion.span>
-        ))}
-        {/* Accent glow */}
-        <div className="absolute -top-32 right-[-10%] h-96 w-96 rounded-full bg-accent/15 blur-3xl" />
-        <div className="absolute bottom-[-20%] left-[-10%] h-96 w-96 rounded-full bg-primary/15 blur-3xl" />
-      </div>
-
       <motion.div
         style={{ y, opacity }}
         className="relative z-10 mx-auto w-full max-w-7xl px-4 py-24 sm:px-6"
