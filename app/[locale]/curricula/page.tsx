@@ -24,7 +24,7 @@ export default async function CurriculaPage({
       desc: ar
         ? "كتب وأوراق عمل وعروض وأنشطة المنهج الوطني المصري لكل الصفوف."
         : "Books, worksheets, presentations and activities for the Egyptian national curriculum across all grades.",
-      href: "/egyptian-curricula.html",
+      href: ar ? "/books/egyptian-ar-series.html" : "/books/egyptian-en-series.html",
       badge: dict.common.free,
     },
     {
@@ -32,7 +32,7 @@ export default async function CurriculaPage({
       desc: ar
         ? "دروس وامتحانات وأوراق عمل البرنامج الأمريكي من الروضة حتى الثانوية."
         : "Lessons, exams and worksheets for the American program from kindergarten through high school.",
-      href: "/american-curricula.html",
+      href: `/${locale}/library/american-lessons`,
       badge: dict.common.free,
     },
     {

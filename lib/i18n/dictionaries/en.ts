@@ -138,6 +138,27 @@ const en = {
     close: "Close",
     disclaimer: "Answers are based on Mr. Hosny's public profile and website information.",
   },
+  library: {
+    title: "The Library",
+    subtitle: "Every book, worksheet, exam, and lesson deck — organized and ready to open.",
+    browsing: "Browse the files and folders below.",
+    empty: "This folder is empty.",
+    home: {
+      title: "A real library, not a demo",
+      subtitle:
+        "Thousands of original files already on this site — organized by category and free to open, no waiting and no paywalls.",
+      cta: "Browse the full library",
+      unit: "files",
+      categories: {
+        books: "Books",
+        worksheets: "Worksheets",
+        exams: "Past exams",
+        presentations: "Presentations",
+        "lesson-games": "Lesson games",
+        american: "American program",
+      },
+    },
+  },
   faq: {
     title: "Frequently asked questions",
     subtitle: "Everything you need to know about the platform.",

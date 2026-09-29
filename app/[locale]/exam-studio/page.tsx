@@ -24,7 +24,7 @@ export default async function ExamStudioPage({
       desc: ar
         ? "أنشئ وتدرّب على امتحانات مخصصة بظروف حقيقية."
         : "Create and practice custom exams under real conditions.",
-      href: "/exam-studio.html",
+      href: `/${locale}/library/generators`,
       badge: dict.common.free,
     },
     {
@@ -53,7 +53,7 @@ export default async function ExamStudioPage({
       desc: ar
         ? "بنوك أسئلة مولّدة ومتنوعة لكل الموضوعات."
         : "Generated and diverse question banks across all topics.",
-      href: "/exams.html",
+      href: `/${locale}/library/exams`,
     },
   ];
 
