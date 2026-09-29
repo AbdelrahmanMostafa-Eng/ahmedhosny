@@ -52,7 +52,8 @@ export function LibraryShowcase({
   const labels = dict.library.home.categories;
 
   return (
-    <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6">
+    <section className="relative mx-auto max-w-7xl px-4 py-20 sm:px-6">
+      <div className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-border to-transparent" aria-hidden="true" />
       <Reveal>
         <div className="mx-auto max-w-2xl text-center">
           <h2 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">

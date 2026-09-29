@@ -26,7 +26,8 @@ const icons: Record<string, React.ComponentType<{ className?: string }>> = {
 
 export function Sections({ dict, locale }: { dict: Dictionary; locale: Locale }) {
   return (
-    <section className="mx-auto max-w-7xl px-4 py-24 sm:px-6">
+    <section className="relative mx-auto max-w-7xl px-4 py-24 sm:px-6">
+      <div className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-border to-transparent" aria-hidden="true" />
       <Reveal className="mx-auto max-w-2xl text-center">
         <h2 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">
           {dict.sections.title}
