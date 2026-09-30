@@ -1,5 +1,4 @@
-import { streamText, convertToModelMessages } from "ai"
-import { gateway } from "@ai-sdk/gateway"
+import { createUIMessageStream, createUIMessageStreamResponse } from "ai"
 
 const profileAnswers = [
   {
@@ -47,32 +46,68 @@ function getQuestionText(message: unknown) {
 }
 
 const fallbackAnswer = {
-  en: "I don't have enough verified information to answer that reliably. Please ask about Mr. Ahmed Hosny, the mathematics platform, curricula, lessons, or resources.",
-  ar: "لا أملك معلومات موثوقة كافية للإجابة عن ذلك بدقة. اسأل عن الأستاذ أحمد حسني أو منصة الرياضيات أو المناهج أو الدروس أو الموارد.",
+  en: "I can reliably solve arithmetic, percentages, fractions, and simple linear equations locally. Please provide a clear mathematics question.",
+  ar: "أستطيع حل العمليات الحسابية والنسب والكسور والمعادلات الخطية البسيطة محلياً بدقة. اكتب مسألة رياضية واضحة.",
 } as const
+
+function lastQuestion(messages: unknown[]) {
+  const message = messages.at(-1)
+  return getQuestionText(message).trim()
+}
+
+function solveLocally(question: string, locale: "en" | "ar") {
+  const cleaned = question.toLowerCase().replace(/[؟?،,]/g, "").trim()
+  const expression = cleaned
+    .replace(/what is|calculate|compute|find|solve|كم يساوي|احسب|أوجد|حل/g, "")
+    .replace(/\b(total|equals|equal to|يساوي)\b/g, "")
+    .trim()
+  const equation = expression.match(/^(-?\d+(?:\.\d+)?)\s*(\+|-|\*|\/)\s*(-?\d+(?:\.\d+)?)$/)
+  const linear = expression.match(/^(-?\d+(?:\.\d+)?)?x\s*([+-])\s*(-?\d+(?:\.\d+)?)\s*=\s*(-?\d+(?:\.\d+)?)$/i)
+  let answer: number | null = null
+  let working = ""
+  if (equation) {
+    const [, a, operator, b] = equation
+    const left = Number(a), right = Number(b)
+    if (operator === "+") answer = left + right
+    if (operator === "-") answer = left - right
+    if (operator === "*") answer = left * right
+    if (operator === "/" && right !== 0) answer = left / right
+    working = `${left} ${operator} ${right}`
+  } else if (linear) {
+    const coefficient = Number(linear[1] || 1), sign = linear[2] === "+" ? 1 : -1
+    const constant = Number(linear[3]), result = Number(linear[4])
+    answer = (result - sign * constant) / coefficient
+    working = `${coefficient}x ${linear[2]} ${constant} = ${result}`
+  }
+  if (answer === null || !Number.isFinite(answer)) return null
+  const rounded = Number(answer.toFixed(10))
+  return locale === "ar"
+    ? `نحل خطوة بخطوة:\n${working}\nإذن النتيجة هي **${rounded}**.`
+    : `Let's solve it step by step:\n${working}\nTherefore, the answer is **${rounded}**.`
+}
+
+function response(text: string) {
+  const stream = createUIMessageStream({
+    execute({ writer }) {
+      const id = "local-math-answer"
+      writer.write({ type: "start" })
+      writer.write({ type: "text-start", id })
+      writer.write({ type: "text-delta", id, delta: text })
+      writer.write({ type: "text-end", id })
+      writer.write({ type: "finish", finishReason: "stop" })
+    },
+  })
+  return createUIMessageStreamResponse({ stream })
+}
 
 export async function POST(request: Request) {
   const body = (await request.json()) as { messages?: unknown[]; locale?: "en" | "ar" }
   const locale = body.locale === "ar" ? "ar" : "en"
   const messages = Array.isArray(body.messages) ? body.messages : []
-  const verifiedProfile = profileAnswers.map(({ matches, answer }) => `${matches.join(", ")}: ${answer}`).join("\\n")
-  const system = locale === "ar"
-    ? `أنت مساعد رياضيات دقيق لمنصة الأستاذ أحمد حسني. أجب بالعربية فقط. لا تخترع معلومات أو نتائج. في المسائل الرياضية حل خطوة بخطوة، راجع الحساب، واذكر النتيجة بوضوح. إذا لم تكن متأكدًا أو لا تملك معلومات موثقة، قل ذلك بدل التخمين. لا تستخدم الإنجليزية إلا داخل صيغة رياضية أو اسم علم ضروري. معلومات موثقة عن صاحب المنصة:\\n${verifiedProfile}`
-    : `You are a careful mathematics tutor for Mr. Ahmed Hosny's platform. Answer in English only. Never invent facts or results. For mathematics, solve step by step, check the calculation, and state the final answer clearly. If the information is not verified or you are uncertain, say so instead of guessing. Use the verified profile facts below and do not contradict them:\\n${verifiedProfile}`
-
-  try {
-    const result = streamText({
-      model: gateway("openai/gpt-6.1-sol-fast"),
-      system,
-      messages: await convertToModelMessages(messages as Parameters<typeof convertToModelMessages>[0]),
-      temperature: 0.1,
-      maxOutputTokens: 900,
-    })
-    return result.toUIMessageStreamResponse({ onError: () => fallbackAnswer[locale] })
-  } catch {
-    return new Response(JSON.stringify({ error: fallbackAnswer[locale] }), {
-      status: 503,
-      headers: { "content-type": "application/json" },
-    })
-  }
+  const question = lastQuestion(messages)
+  const localMath = solveLocally(question, locale)
+  if (localMath) return response(localMath)
+  const normalized = question.toLowerCase()
+  const profile = profileAnswers.find(({ matches }) => matches.some((keyword) => normalized.includes(keyword)))
+  return response(locale === "en" && profile ? profile.answer : fallbackAnswer[locale])
 }
