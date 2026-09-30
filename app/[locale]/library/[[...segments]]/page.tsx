@@ -6,7 +6,7 @@ import { Folder, FileText, ChevronRight } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { Reveal, Stagger, StaggerItem } from "@/components/ui/reveal";
 import { AnimatedCard } from "@/components/ui/animated-card";
-import { readLibraryDir, BROWSABLE_ROOTS } from "@/lib/library";
+import { getLibraryStats, readLibraryDir, BROWSABLE_ROOTS } from "@/lib/library";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = { title: "Library" };
@@ -27,22 +27,28 @@ const ROOT_LABELS: Record<string, { en: string; ar: string }> = {
 
 export default async function LibraryPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: string; segments?: string[] }>;
+  searchParams?: Promise<{ q?: string }>;
 }) {
   const { locale, segments = [] } = await params;
+  const query = (await searchParams)?.q?.trim().toLocaleLowerCase() ?? "";
   if (!isLocale(locale)) notFound();
   const dict = await getDictionary(locale as Locale);
   const ar = locale === "ar";
 
   if (segments.length === 0) {
+    const stats = getLibraryStats();
     return (
       <>
         <PageHeader title={dict.library.title} subtitle={dict.library.subtitle} />
         <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
           <Reveal>
             <Stagger className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {BROWSABLE_ROOTS.map((root) => (
+              {BROWSABLE_ROOTS.map((root) => {
+                const count = stats.find((stat) => stat.root === root)?.count ?? 0;
+                return (
                 <StaggerItem key={root}>
                   <Link href={`/${locale}/library/${root}`} className="block h-full">
                     <AnimatedCard>
@@ -53,6 +59,9 @@ export default async function LibraryPage({
                         <h3 className="font-display mt-5 text-lg font-bold">
                           {ar ? ROOT_LABELS[root]?.ar : ROOT_LABELS[root]?.en}
                         </h3>
+                        <p className="mt-1 text-sm text-muted-foreground">
+                          {count.toLocaleString()} {ar ? "مورد" : count === 1 ? "resource" : "resources"}
+                        </p>
                         <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-accent">
                           {dict.sections.explore}
                           <ChevronRight className="h-4 w-4 rtl:-scale-x-100" />
@@ -61,7 +70,8 @@ export default async function LibraryPage({
                     </AnimatedCard>
                   </Link>
                 </StaggerItem>
-              ))}
+              );
+              })}
             </Stagger>
           </Reveal>
         </section>
@@ -74,17 +84,33 @@ export default async function LibraryPage({
 
   const crumbBase = ROOT_LABELS[segments[0]];
   const title = segments.length === 1 && crumbBase ? (ar ? crumbBase.ar : crumbBase.en) : dir.title;
+  const filteredEntries = query
+    ? dir.entries.filter((entry) => `${entry.name} ${entry.slug}`.toLocaleLowerCase().includes(query))
+    : dir.entries;
 
   return (
     <>
       <PageHeader title={title} subtitle={dict.library.browsing} />
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
         <Reveal>
-          {dir.entries.length === 0 ? (
-            <p className="text-muted-foreground">{dict.library.empty}</p>
+          <form method="get" className="mb-8 flex max-w-xl gap-2" role="search">
+            <label htmlFor="library-search" className="sr-only">{ar ? "البحث في الموارد" : "Search resources"}</label>
+            <input
+              id="library-search"
+              name="q"
+              defaultValue={query}
+              placeholder={ar ? "ابحث في هذه المجموعة" : "Search this collection"}
+              className="min-w-0 flex-1 rounded-xl border border-border bg-background px-4 py-3 text-sm outline-none ring-accent transition focus:ring-2"
+            />
+            <button type="submit" className="rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground">
+              {ar ? "بحث" : "Search"}
+            </button>
+          </form>
+          {filteredEntries.length === 0 ? (
+            <p className="text-muted-foreground">{query ? (ar ? "لا توجد نتائج مطابقة." : "No matching resources found.") : dict.library.empty}</p>
           ) : (
             <Stagger className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {dir.entries.map((entry) => {
+              {filteredEntries.map((entry) => {
                 const href =
                   entry.type === "dir"
                     ? `/${locale}/library/${segments.join("/")}/${entry.slug}`

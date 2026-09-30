@@ -25,11 +25,22 @@ export type LibraryEntry = {
   type: "dir" | "file";
 };
 
+const naturalCollator = new Intl.Collator(undefined, {
+  numeric: true,
+  sensitivity: "base",
+  ignorePunctuation: true,
+});
+
 function titleFromSlug(slug: string) {
   return slug
     .replace(/\.html?$/i, "")
     .replace(/[-_]+/g, " ")
     .replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
+/** Sorts mixed filenames naturally: chapter2 before chapter10, while keeping ties stable. */
+export function naturalCompare(a: string, b: string) {
+  return naturalCollator.compare(a, b);
 }
 
 export function countHtmlFiles(root: string): number {
@@ -47,11 +58,15 @@ export function countHtmlFiles(root: string): number {
   return count;
 }
 
+let libraryStatsCache: Array<{ root: (typeof BROWSABLE_ROOTS)[number]; count: number }> | null = null;
+
 export function getLibraryStats() {
-  return BROWSABLE_ROOTS.map((root) => ({
+  if (libraryStatsCache) return libraryStatsCache;
+  libraryStatsCache = BROWSABLE_ROOTS.map((root) => ({
     root,
     count: countHtmlFiles(root),
   }));
+  return libraryStatsCache;
 }
 
 /** Reads one directory level under public/ for the browsable library route. */
@@ -69,7 +84,8 @@ export function readLibraryDir(segments: string[]): {
 
   const abs = path.join(PUBLIC_DIR, root, ...rest);
   const rootAbs = path.join(PUBLIC_DIR, root);
-  if (!abs.startsWith(rootAbs) || !fs.existsSync(abs)) return null;
+  const relative = path.relative(rootAbs, abs);
+  if (relative.startsWith("..") || path.isAbsolute(relative) || !fs.existsSync(abs)) return null;
   if (!fs.statSync(abs).isDirectory()) return null;
 
   const dirEntries = fs.readdirSync(abs, { withFileTypes: true });
@@ -82,7 +98,7 @@ export function readLibraryDir(segments: string[]): {
     }))
     .sort((a, b) => {
       if (a.type !== b.type) return a.type === "dir" ? -1 : 1;
-      return a.name.localeCompare(b.name);
+      return naturalCompare(a.slug, b.slug);
     });
 
   return { entries, title: titleFromSlug(rest[rest.length - 1] ?? root) };
