@@ -30,10 +30,12 @@ export default async function LibraryPage({
   searchParams,
 }: {
   params: Promise<{ locale: string; segments?: string[] }>;
-  searchParams?: Promise<{ q?: string }>;
+  searchParams?: Promise<{ q?: string; curriculum?: string }>;
 }) {
   const { locale, segments = [] } = await params;
-  const query = (await searchParams)?.q?.trim().toLocaleLowerCase() ?? "";
+  const filters = await searchParams;
+  const query = filters?.q?.trim().toLocaleLowerCase() ?? "";
+  const curriculum = filters?.curriculum?.trim().toLocaleLowerCase() ?? "";
   if (!isLocale(locale)) notFound();
   const dict = await getDictionary(locale as Locale);
   const ar = locale === "ar";
@@ -84,9 +86,11 @@ export default async function LibraryPage({
 
   const crumbBase = ROOT_LABELS[segments[0]];
   const title = segments.length === 1 && crumbBase ? (ar ? crumbBase.ar : crumbBase.en) : dir.title;
-  const filteredEntries = query
-    ? dir.entries.filter((entry) => `${entry.name} ${entry.slug}`.toLocaleLowerCase().includes(query))
-    : dir.entries;
+  const filteredEntries = dir.entries.filter((entry) => {
+    const matchesCurriculum = !curriculum || entry.type === "dir" || entry.slug.toLocaleLowerCase().startsWith(`${curriculum}-`);
+    const matchesQuery = !query || `${entry.name} ${entry.slug}`.toLocaleLowerCase().includes(query);
+    return matchesCurriculum && matchesQuery;
+  });
 
   return (
     <>
@@ -94,6 +98,7 @@ export default async function LibraryPage({
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
         <Reveal>
           <form method="get" className="mb-8 flex max-w-xl gap-2" role="search">
+            {curriculum ? <input type="hidden" name="curriculum" value={curriculum} /> : null}
             <label htmlFor="library-search" className="sr-only">{ar ? "البحث في الموارد" : "Search resources"}</label>
             <input
               id="library-search"
