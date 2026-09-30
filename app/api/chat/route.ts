@@ -1,4 +1,5 @@
-import { createUIMessageStream, createUIMessageStreamResponse } from "ai"
+import { streamText, convertToModelMessages } from "ai"
+import { gateway } from "@ai-sdk/gateway"
 
 const profileAnswers = [
   {
@@ -45,34 +46,33 @@ function getQuestionText(message: unknown) {
     .join(" ")
 }
 
-function answerFor(question: string) {
-  const normalized = question.toLowerCase()
-  const match = profileAnswers.find(({ matches }) =>
-    matches.some((keyword) => normalized.includes(keyword)),
-  )
-
-  return (
-    match?.answer ??
-    "I can tell you about Mr. Ahmed Hosny's role, leadership experience, teacher mentoring, classroom practice, Cognia work, platform resources, and contact details. What would you like to know?"
-  )
-}
+const fallbackAnswer = {
+  en: "I don't have enough verified information to answer that reliably. Please ask about Mr. Ahmed Hosny, the mathematics platform, curricula, lessons, or resources.",
+  ar: "لا أملك معلومات موثوقة كافية للإجابة عن ذلك بدقة. اسأل عن الأستاذ أحمد حسني أو منصة الرياضيات أو المناهج أو الدروس أو الموارد.",
+} as const
 
 export async function POST(request: Request) {
-  const body = (await request.json()) as { messages?: unknown[] }
-  const lastMessage = body.messages?.at(-1)
-  const answer = answerFor(getQuestionText(lastMessage))
+  const body = (await request.json()) as { messages?: unknown[]; locale?: "en" | "ar" }
+  const locale = body.locale === "ar" ? "ar" : "en"
+  const messages = Array.isArray(body.messages) ? body.messages : []
+  const verifiedProfile = profileAnswers.map(({ matches, answer }) => `${matches.join(", ")}: ${answer}`).join("\\n")
+  const system = locale === "ar"
+    ? `أنت مساعد رياضيات دقيق لمنصة الأستاذ أحمد حسني. أجب بالعربية فقط. لا تخترع معلومات أو نتائج. في المسائل الرياضية حل خطوة بخطوة، راجع الحساب، واذكر النتيجة بوضوح. إذا لم تكن متأكدًا أو لا تملك معلومات موثقة، قل ذلك بدل التخمين. لا تستخدم الإنجليزية إلا داخل صيغة رياضية أو اسم علم ضروري. معلومات موثقة عن صاحب المنصة:\\n${verifiedProfile}`
+    : `You are a careful mathematics tutor for Mr. Ahmed Hosny's platform. Answer in English only. Never invent facts or results. For mathematics, solve step by step, check the calculation, and state the final answer clearly. If the information is not verified or you are uncertain, say so instead of guessing. Use the verified profile facts below and do not contradict them:\\n${verifiedProfile}`
 
-  const stream = createUIMessageStream({
-    execute({ writer }) {
-      const textId = "mr-ahmed-hosny-answer"
-      writer.write({ type: "start" })
-      writer.write({ type: "text-start", id: textId })
-      writer.write({ type: "text-delta", id: textId, delta: answer })
-      writer.write({ type: "text-end", id: textId })
-      writer.write({ type: "finish", finishReason: "stop" })
-    },
-    onError: () => "The assistant could not prepare a reply.",
-  })
-
-  return createUIMessageStreamResponse({ stream })
+  try {
+    const result = streamText({
+      model: gateway("openai/gpt-6.1-sol-fast"),
+      system,
+      messages: await convertToModelMessages(messages as Parameters<typeof convertToModelMessages>[0]),
+      temperature: 0.1,
+      maxOutputTokens: 900,
+    })
+    return result.toUIMessageStreamResponse({ onError: () => fallbackAnswer[locale] })
+  } catch {
+    return new Response(JSON.stringify({ error: fallbackAnswer[locale] }), {
+      status: 503,
+      headers: { "content-type": "application/json" },
+    })
+  }
 }

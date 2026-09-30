@@ -51,6 +51,16 @@ export function AnimatedCard({
             "radial-gradient(600px circle at var(--gx,50%) var(--gy,50%), color-mix(in srgb, var(--accent) 12%, transparent), transparent 40%)",
         }}
       />
+      <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl opacity-60">
+        <div className="absolute -right-5 -top-7 font-serif text-7xl font-bold text-primary/5 transition-transform duration-500 group-hover:translate-x-1 group-hover:-translate-y-1">
+          ∑
+        </div>
+        <div className="absolute bottom-3 right-5 font-mono text-[10px] tracking-[0.22em] text-accent/35">
+          π · √x · ∫
+        </div>
+        <div className="absolute bottom-0 left-0 h-px w-24 bg-gradient-to-r from-accent/30 to-transparent" />
+        <div className="absolute right-0 top-0 h-20 w-20 opacity-30" style={{ backgroundImage: "radial-gradient(circle, currentColor 1px, transparent 1px)", backgroundSize: "9px 9px" }} />
+      </div>
       <div className="relative z-10 h-full" style={{ transform: "translateZ(20px)" }}>
         {children}
       </div>
