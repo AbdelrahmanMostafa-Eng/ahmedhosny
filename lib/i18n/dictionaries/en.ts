@@ -127,12 +127,12 @@ const en = {
     thinking: "Preparing a reply…",
     error: "The assistant could not respond right now. Please try again.",
     greeting:
-      "Hello! I can tell you about Mr. Ahmed Hosny, his leadership in mathematics education, teaching approach, and the resources on this platform. Ask me in English or Arabic.",
+      "Hello! I can tell you about Mr. Ahmed Hosny, his leadership in mathematics education, teaching approach, and the resources on this platform. Ask your question in English.",
     suggestions: [
       "What is Mr. Hosny's role?",
       "Tell me about his leadership experience",
       "What does he offer teachers?",
-      "كيف يمكنني التواصل مع مستر أحمد؟",
+      "How can I contact Mr. Ahmed Hosny?",
     ],
     open: "Open Mr. Hosny's assistant",
     close: "Close",
