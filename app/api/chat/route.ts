@@ -1,30 +1,33 @@
 import { createUIMessageStream, createUIMessageStreamResponse } from "ai"
 
-const profileAnswers = [
+type Locale = "en" | "ar"
+type KnowledgeEntry = { matches: string[]; en: string; ar: string }
+
+const profileAnswers: KnowledgeEntry[] = [
   {
-    matches: ["role", "position", "hod", "head", "department"],
-    answer:
-      "Mr. Ahmed Hosny is the Head of the Mathematics Department. He leads the department, oversees curriculum implementation, supports instructional excellence through ELeOT-based observations, and develops strong pathways in SAT preparation and advanced mathematics.",
+    matches: ["role", "position", "hod", "head", "department", "وظيفة", "منصب", "دور", "رئيس", "قسم"],
+    en: "Mr. Ahmed Hosny is the Head of the Mathematics Department. He leads the department, oversees curriculum implementation, supports instructional excellence through ELEOT-based observations, and develops pathways in SAT preparation and advanced mathematics.",
+    ar: "الأستاذ أحمد حسني هو رئيس قسم الرياضيات. يقود القسم، ويتابع تطبيق المناهج، ويدعم جودة التدريس من خلال ملاحظات ELEOT، ويطوّر مسارات الاستعداد لاختبار SAT والرياضيات المتقدمة.",
   },
   {
-    matches: ["leadership", "experience", "cognia", "accreditation", "standards"],
-    answer:
-      "Mr. Hosny leads the Mathematics Department and serves as Growth Standards Lead for Cognia accreditation. He also trains teams in data analysis, supports evidence collection, and builds improvement plans around clear achievement trends.",
+    matches: ["leadership", "experience", "cognia", "accreditation", "standards", "قيادة", "خبرة", "اعتماد", "معايير"],
+    en: "Mr. Hosny leads the Mathematics Department and serves as Growth Standards Lead for Cognia accreditation. He trains teams in data analysis, supports evidence collection, and builds improvement plans around achievement trends.",
+    ar: "يقود الأستاذ حسني قسم الرياضيات، ويعمل مسؤولاً عن معايير النمو في اعتماد Cognia. كما يدرب الفرق على تحليل البيانات، ويدعم جمع الأدلة، ويبني خطط التحسين وفق اتجاهات التحصيل.",
   },
   {
-    matches: ["teacher", "teachers", "mentor", "coaching", "lesson", "classroom"],
-    answer:
-      "He mentors teachers through coaching cycles, model lessons, and structured feedback. He also conducts ELeOT-based classroom observations and aligns curriculum maps, pacing guides, and assessments with schoolwide goals.",
+    matches: ["teacher", "teachers", "mentor", "coaching", "lesson", "classroom", "معلم", "معلمين", "تدريب", "درس", "فصل"],
+    en: "He mentors teachers through coaching cycles, model lessons, and structured feedback. He conducts ELEOT-based classroom observations and aligns curriculum maps, pacing guides, and assessments with schoolwide goals.",
+    ar: "يدعم المعلمين من خلال دورات التدريب، والدروس النموذجية، والتغذية الراجعة المنظمة. كما ينفذ ملاحظات صفية وفق ELEOT ويربط خرائط المنهج وخطط التقدم والتقييمات بأهداف المدرسة.",
   },
   {
-    matches: ["contact", "email", "whatsapp", "reach", "communicate"],
-    answer:
-      "You can contact Mr. Ahmed Hosny by email at ahmedhosni20182018@gmail.com or on WhatsApp at +966 54 500 1246.",
+    matches: ["contact", "email", "whatsapp", "reach", "communicate", "تواصل", "إيميل", "بريد", "واتساب"],
+    en: "You can contact Mr. Ahmed Hosny by email at ahmedhosni20182018@gmail.com or on WhatsApp at +966 54 500 1246.",
+    ar: "يمكنك التواصل مع الأستاذ أحمد حسني عبر البريد الإلكتروني ahmedhosni20182018@gmail.com أو عبر واتساب على الرقم +966 54 500 1246.",
   },
   {
-    matches: ["website", "platform", "resources", "offer", "available"],
-    answer:
-      "The platform brings together curricula, exam preparation, competitions, games, teacher resources, and direct information about Mr. Hosny's educational work. Everything is currently free to explore.",
+    matches: ["website", "platform", "resources", "offer", "available", "موقع", "منصة", "موارد", "يقدم"],
+    en: "The platform brings together curricula, exam preparation, competitions, games, teacher resources, and information about Mr. Hosny's educational work. The resources are free to explore.",
+    ar: "تجمع المنصة المناهج، والاستعداد للاختبارات، والمسابقات، والألعاب، وموارد المعلمين، ومعلومات عن العمل التعليمي للأستاذ حسني. ويمكن استكشاف الموارد مجاناً.",
   },
 ]
 
@@ -107,7 +110,9 @@ export async function POST(request: Request) {
   const question = lastQuestion(messages)
   const localMath = solveLocally(question, locale)
   if (localMath) return response(localMath)
-  const normalized = question.toLowerCase()
-  const profile = profileAnswers.find(({ matches }) => matches.some((keyword) => normalized.includes(keyword)))
-  return response(locale === "en" && profile ? profile.answer : fallbackAnswer[locale])
+  const normalized = question.toLocaleLowerCase(locale === "ar" ? "ar" : "en")
+  const profile = profileAnswers
+    .map((entry) => ({ entry, score: entry.matches.reduce((score, keyword) => score + (normalized.includes(keyword) ? keyword.length : 0), 0) }))
+    .sort((a, b) => b.score - a.score)[0]
+  return response(profile?.score ? profile.entry[locale] : fallbackAnswer[locale])
 }

@@ -121,7 +121,7 @@ const en = {
   },
   assistant: {
     title: "Mr. Ahmed Hosny's Assistant",
-    subtitle: "Ask about Mr. Hosny's experience, leadership, teaching approach, and platform resources.",
+    subtitle: "Verified answers about Mr. Hosny, mathematics, and platform resources.",
     placeholder: "Ask about Mr. Ahmed Hosny…",
     send: "Send",
     thinking: "Preparing a reply…",
@@ -181,7 +181,7 @@ const en = {
       },
       {
         q: "How does the AI assistant work?",
-        a: "Ask about Mr. Hosny, his leadership, teaching approach, or the resources on this website. It responds in English or Arabic.",
+        a:   "Ask about Mr. Hosny, his leadership, teaching approach, or the resources on this website. It answers from verified platform information.",
       },
     ],
   },
