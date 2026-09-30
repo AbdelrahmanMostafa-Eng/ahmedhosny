@@ -1,0 +1,9 @@
+(()=>{
+  const root=location.origin+'/', encoded=encodeURIComponent(root);
+  const urls={shareWhatsApp:'https://wa.me/966545001246',shareFacebook:'https://www.facebook.com/sharer/sharer.php?u='+encoded,shareTelegram:'https://t.me/share/url?url='+encoded+'&text='+encodeURIComponent('Mathematics lessons and games')};
+  Object.entries(urls).forEach(([id,url])=>{const a=document.getElementById(id);if(a)a.href=url});
+  const labels={en:['Connect and share','Contact us on WhatsApp or share the site with a friend.','Copy site link','Original mathematics learning resources.','Link copied','Could not copy. Select the website address from your browser.','Contact on WhatsApp','Share on Facebook','Share on Telegram'],ar:['تواصل وشارك','تواصل معنا عبر واتساب أو شارك الموقع مع صديق.','نسخ رابط الموقع','موارد تعليمية أصلية للرياضيات.','تم نسخ الرابط','تعذّر النسخ؛ انسخ عنوان الموقع من المتصفح.','تواصل عبر واتساب','شارك على فيسبوك','شارك على تليجرام']};
+  function translate(){const [title,intro,copy,note,,,whatsapp,facebook,telegram]=labels[document.documentElement.lang==='ar'?'ar':'en'];document.getElementById('socialTitle').textContent=title;document.getElementById('socialIntro').textContent=intro;document.getElementById('copySiteLabel').textContent=copy;document.getElementById('footerNote').textContent=note;document.getElementById('whatsAppLabel').textContent=whatsapp;document.getElementById('facebookLabel').textContent=facebook;document.getElementById('telegramLabel').textContent=telegram}
+  new MutationObserver(translate).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});translate();
+  document.getElementById('copySiteLink').addEventListener('click',async()=>{const ar=document.documentElement.lang==='ar';try{await navigator.clipboard.writeText(root);document.getElementById('copySiteLabel').textContent=labels[ar?'ar':'en'][4]}catch{document.getElementById('copySiteLabel').textContent=labels[ar?'ar':'en'][5]}});
+})();
