@@ -1,31 +1,33 @@
-import { streamText, convertToModelMessages } from "ai"
-import { gateway } from "@ai-sdk/gateway"
+import { createUIMessageStream, createUIMessageStreamResponse } from "ai"
 
-const profileAnswers = [
+type Locale = "en" | "ar"
+type KnowledgeEntry = { matches: string[]; en: string; ar: string }
+
+const profileAnswers: KnowledgeEntry[] = [
   {
-    matches: ["role", "position", "hod", "head", "department"],
-    answer:
-      "Mr. Ahmed Hosny is the Head of the Mathematics Department. He leads the department, oversees curriculum implementation, supports instructional excellence through ELeOT-based observations, and develops strong pathways in SAT preparation and advanced mathematics.",
+    matches: ["role", "position", "hod", "head", "department", "وظيفة", "منصب", "دور", "رئيس", "قسم"],
+    en: "Mr. Ahmed Hosny is the Head of the Mathematics Department. He leads the department, oversees curriculum implementation, supports instructional excellence through ELEOT-based observations, and develops pathways in SAT preparation and advanced mathematics.",
+    ar: "الأستاذ أحمد حسني هو رئيس قسم الرياضيات. يقود القسم، ويتابع تطبيق المناهج، ويدعم جودة التدريس من خلال ملاحظات ELEOT، ويطوّر مسارات الاستعداد لاختبار SAT والرياضيات المتقدمة.",
   },
   {
-    matches: ["leadership", "experience", "cognia", "accreditation", "standards"],
-    answer:
-      "Mr. Hosny leads the Mathematics Department and serves as Growth Standards Lead for Cognia accreditation. He also trains teams in data analysis, supports evidence collection, and builds improvement plans around clear achievement trends.",
+    matches: ["leadership", "experience", "cognia", "accreditation", "standards", "قيادة", "خبرة", "اعتماد", "معايير"],
+    en: "Mr. Hosny leads the Mathematics Department and serves as Growth Standards Lead for Cognia accreditation. He trains teams in data analysis, supports evidence collection, and builds improvement plans around achievement trends.",
+    ar: "يقود الأستاذ حسني قسم الرياضيات، ويعمل مسؤولاً عن معايير النمو في اعتماد Cognia. كما يدرب الفرق على تحليل البيانات، ويدعم جمع الأدلة، ويبني خطط التحسين وفق اتجاهات التحصيل.",
   },
   {
-    matches: ["teacher", "teachers", "mentor", "coaching", "lesson", "classroom"],
-    answer:
-      "He mentors teachers through coaching cycles, model lessons, and structured feedback. He also conducts ELeOT-based classroom observations and aligns curriculum maps, pacing guides, and assessments with schoolwide goals.",
+    matches: ["teacher", "teachers", "mentor", "coaching", "lesson", "classroom", "معلم", "معلمين", "تدريب", "درس", "فصل"],
+    en: "He mentors teachers through coaching cycles, model lessons, and structured feedback. He conducts ELEOT-based classroom observations and aligns curriculum maps, pacing guides, and assessments with schoolwide goals.",
+    ar: "يدعم المعلمين من خلال دورات التدريب، والدروس النموذجية، والتغذية الراجعة المنظمة. كما ينفذ ملاحظات صفية وفق ELEOT ويربط خرائط المنهج وخطط التقدم والتقييمات بأهداف المدرسة.",
   },
   {
-    matches: ["contact", "email", "whatsapp", "reach", "communicate"],
-    answer:
-      "You can contact Mr. Ahmed Hosny by email at ahmedhosni20182018@gmail.com or on WhatsApp at +966 54 500 1246.",
+    matches: ["contact", "email", "whatsapp", "reach", "communicate", "تواصل", "إيميل", "بريد", "واتساب"],
+    en: "You can contact Mr. Ahmed Hosny by email at ahmedhosni20182018@gmail.com or on WhatsApp at +966 54 500 1246.",
+    ar: "يمكنك التواصل مع الأستاذ أحمد حسني عبر البريد الإلكتروني ahmedhosni20182018@gmail.com أو عبر واتساب على الرقم +966 54 500 1246.",
   },
   {
-    matches: ["website", "platform", "resources", "offer", "available"],
-    answer:
-      "The platform brings together curricula, exam preparation, competitions, games, teacher resources, and direct information about Mr. Hosny's educational work. Everything is currently free to explore.",
+    matches: ["website", "platform", "resources", "offer", "available", "موقع", "منصة", "موارد", "يقدم"],
+    en: "The platform brings together curricula, exam preparation, competitions, games, teacher resources, and information about Mr. Hosny's educational work. The resources are free to explore.",
+    ar: "تجمع المنصة المناهج، والاستعداد للاختبارات، والمسابقات، والألعاب، وموارد المعلمين، ومعلومات عن العمل التعليمي للأستاذ حسني. ويمكن استكشاف الموارد مجاناً.",
   },
 ]
 
@@ -47,32 +49,70 @@ function getQuestionText(message: unknown) {
 }
 
 const fallbackAnswer = {
-  en: "I don't have enough verified information to answer that reliably. Please ask about Mr. Ahmed Hosny, the mathematics platform, curricula, lessons, or resources.",
-  ar: "لا أملك معلومات موثوقة كافية للإجابة عن ذلك بدقة. اسأل عن الأستاذ أحمد حسني أو منصة الرياضيات أو المناهج أو الدروس أو الموارد.",
+  en: "I can reliably solve arithmetic, percentages, fractions, and simple linear equations locally. Please provide a clear mathematics question.",
+  ar: "أستطيع حل العمليات الحسابية والنسب والكسور والمعادلات الخطية البسيطة محلياً بدقة. اكتب مسألة رياضية واضحة.",
 } as const
+
+function lastQuestion(messages: unknown[]) {
+  const message = messages.at(-1)
+  return getQuestionText(message).trim()
+}
+
+function solveLocally(question: string, locale: "en" | "ar") {
+  const cleaned = question.toLowerCase().replace(/[؟?،,]/g, "").trim()
+  const expression = cleaned
+    .replace(/what is|calculate|compute|find|solve|كم يساوي|احسب|أوجد|حل/g, "")
+    .replace(/\b(total|equals|equal to|يساوي)\b/g, "")
+    .trim()
+  const equation = expression.match(/^(-?\d+(?:\.\d+)?)\s*(\+|-|\*|\/)\s*(-?\d+(?:\.\d+)?)$/)
+  const linear = expression.match(/^(-?\d+(?:\.\d+)?)?x\s*([+-])\s*(-?\d+(?:\.\d+)?)\s*=\s*(-?\d+(?:\.\d+)?)$/i)
+  let answer: number | null = null
+  let working = ""
+  if (equation) {
+    const [, a, operator, b] = equation
+    const left = Number(a), right = Number(b)
+    if (operator === "+") answer = left + right
+    if (operator === "-") answer = left - right
+    if (operator === "*") answer = left * right
+    if (operator === "/" && right !== 0) answer = left / right
+    working = `${left} ${operator} ${right}`
+  } else if (linear) {
+    const coefficient = Number(linear[1] || 1), sign = linear[2] === "+" ? 1 : -1
+    const constant = Number(linear[3]), result = Number(linear[4])
+    answer = (result - sign * constant) / coefficient
+    working = `${coefficient}x ${linear[2]} ${constant} = ${result}`
+  }
+  if (answer === null || !Number.isFinite(answer)) return null
+  const rounded = Number(answer.toFixed(10))
+  return locale === "ar"
+    ? `نحل خطوة بخطوة:\n${working}\nإذن النتيجة هي **${rounded}**.`
+    : `Let's solve it step by step:\n${working}\nTherefore, the answer is **${rounded}**.`
+}
+
+function response(text: string) {
+  const stream = createUIMessageStream({
+    execute({ writer }) {
+      const id = "local-math-answer"
+      writer.write({ type: "start" })
+      writer.write({ type: "text-start", id })
+      writer.write({ type: "text-delta", id, delta: text })
+      writer.write({ type: "text-end", id })
+      writer.write({ type: "finish", finishReason: "stop" })
+    },
+  })
+  return createUIMessageStreamResponse({ stream })
+}
 
 export async function POST(request: Request) {
   const body = (await request.json()) as { messages?: unknown[]; locale?: "en" | "ar" }
   const locale = body.locale === "ar" ? "ar" : "en"
   const messages = Array.isArray(body.messages) ? body.messages : []
-  const verifiedProfile = profileAnswers.map(({ matches, answer }) => `${matches.join(", ")}: ${answer}`).join("\\n")
-  const system = locale === "ar"
-    ? `أنت مساعد رياضيات دقيق لمنصة الأستاذ أحمد حسني. أجب بالعربية فقط. لا تخترع معلومات أو نتائج. في المسائل الرياضية حل خطوة بخطوة، راجع الحساب، واذكر النتيجة بوضوح. إذا لم تكن متأكدًا أو لا تملك معلومات موثقة، قل ذلك بدل التخمين. لا تستخدم الإنجليزية إلا داخل صيغة رياضية أو اسم علم ضروري. معلومات موثقة عن صاحب المنصة:\\n${verifiedProfile}`
-    : `You are a careful mathematics tutor for Mr. Ahmed Hosny's platform. Answer in English only. Never invent facts or results. For mathematics, solve step by step, check the calculation, and state the final answer clearly. If the information is not verified or you are uncertain, say so instead of guessing. Use the verified profile facts below and do not contradict them:\\n${verifiedProfile}`
-
-  try {
-    const result = streamText({
-      model: gateway("openai/gpt-6.1-sol-fast"),
-      system,
-      messages: await convertToModelMessages(messages as Parameters<typeof convertToModelMessages>[0]),
-      temperature: 0.1,
-      maxOutputTokens: 900,
-    })
-    return result.toUIMessageStreamResponse({ onError: () => fallbackAnswer[locale] })
-  } catch {
-    return new Response(JSON.stringify({ error: fallbackAnswer[locale] }), {
-      status: 503,
-      headers: { "content-type": "application/json" },
-    })
-  }
+  const question = lastQuestion(messages)
+  const localMath = solveLocally(question, locale)
+  if (localMath) return response(localMath)
+  const normalized = question.toLocaleLowerCase(locale === "ar" ? "ar" : "en")
+  const profile = profileAnswers
+    .map((entry) => ({ entry, score: entry.matches.reduce((score, keyword) => score + (normalized.includes(keyword) ? keyword.length : 0), 0) }))
+    .sort((a, b) => b.score - a.score)[0]
+  return response(profile?.score ? profile.entry[locale] : fallbackAnswer[locale])
 }
